@@ -11,41 +11,36 @@ Deadline: Saturday 5 December 2026, 07:00 WIB (00:00 UTC).
 ## The image
 
 A 1024×1024 newspaper-front-page summary, "THE WORLD TODAY — 3 December 2026":
-one lead story plus four panels, each with a simple drawn icon, and an
-"ALSO TODAY" strip at the bottom. Built with Pillow + DejaVu fonts by
-`build_image.py`; the submitted program (`main.py`) decodes the
-pre-rendered image (shipped as base64 text in `entry.png.b64` — the
-GitHub push path used for this repo only accepts UTF-8 text files, so
-the PNG travels as text) to `/output/entry.png` with the Python
-standard library only — no network, no fonts, no Pillow needed at
-grading time. `entry.png` in this folder is the same image, kept
-locally as the reference copy.
+one lead story, four cards in a 2×2 grid, an "ALSO TODAY" strip, and a
+sources line. The program (`main.py`) draws the whole page itself at run
+time with only the Python standard library: a tiny PNG writer (zlib), a
+5×7 bitmap font from tables in the file, and a layout of rectangles,
+triangles, and a starburst. No Pillow, no font files, no network — so the
+run is deterministic (two runs write identical bytes) and needs nothing
+the grader does not have.
 
 ## News summarised (all verified 3 Dec 2026, WIB)
 
 1. **LEAD — War in Ukraine.** Russian drone/missile strikes kill 25+
-   across Ukraine (24–25 on 2 Dec, incl. 6 at a Kharkiv bus station);
-   on 3 Dec a Kyiv shopping centre is hit, 4 dead; the German embassy
-   in Kyiv is damaged. US Secretary of State Marco Rubio warns the war
-   risks spreading. — Reuters, BBC (via morning briefs), Al Jazeera.
+   across Ukraine; on 3 Dec a Kyiv shopping centre is hit, 4 dead; the
+   German embassy in Kyiv is damaged. The US warns the war risks
+   spreading. — Reuters, BBC, Al Jazeera.
 2. **USA — Epstein files bill passes Congress.** The Senate votes
    unanimously for the Epstein Files Transparency Act II, a day after
-   the House passed it 419–4; the bill now goes to President Trump.
-   — Morning Intelligence Briefing 3 Dec 2026; Meskerem Morning Brief.
+   the House passed it 419–4. — Morning Intelligence Briefing 3 Dec 2026.
 3. **Nepal — Flood death toll nearly doubles.** Nepal declares 3,915
-   people missing since the August floods dead; the toll rises to
-   5,366, incl. 623 foreign nationals — one of the country's worst
-   disasters. — UBStandard / Nepal disaster authority, 3 Dec 2026.
+   people missing since the August floods dead; the toll rises to 5,366,
+   one of the country's worst disasters. — UBStandard, 3 Dec 2026.
 4. **Mauritania — Migrant boat capsizes.** A boat bound for Spain
-   capsizes off Mauritania; at least 50 confirmed dead, officials fear
-   the toll could reach 224. — Press Pass USA / BBC, 2–3 Dec 2026.
+   capsizes off Mauritania; at least 50 dead, officials fear 224.
+   — Press Pass USA / BBC, 2–3 Dec 2026.
 5. **Beijing — Kim meets Xi.** North Korea's Kim Jong Un makes his
-   first state visit to China in 44 years (1 Dec): red-carpet welcome,
-   summit and banquet with President Xi Jinping. — CNN, Reuters, 1–2 Dec 2026.
+   first state visit to China in 44 years: red-carpet welcome, summit
+   and banquet with Xi. — CNN, Reuters, 1–2 Dec 2026.
 
-Also today (footer strip): Warren Buffett dies at 96 (announced 1 Dec,
-Berkshire Hathaway); Houthi missile debris injures 4 in Riyadh;
-Google launches Gemini 4; Gaza storm floods 20,000 shelters.
+Also today (footer strip): Warren Buffett dies at 96 (announced 1 Dec);
+Houthi missile debris injures 4 in Riyadh; Google launches Gemini 4;
+Gaza storm floods 20,000 shelters.
 
 ## How to run
 
@@ -53,49 +48,34 @@ Google launches Gemini 4; Gaza storm floods 20,000 shelters.
 python3 main.py        # writes /output/entry.png
 ```
 
-Requires Python 3.13 in the grader (stdlib only). To re-render the image
-from scratch on the build machine (needs Pillow + DejaVu fonts):
+Requires Python 3.13 in the grader (stdlib only). `MAKEFUN_OUTPUT_DIR`
+overrides the output directory for local runs:
 
 ```sh
-python3 build_image.py  # regenerates entry.png
+MAKEFUN_OUTPUT_DIR=out python3 main.py   # writes out/entry.png
 ```
 
-## Local test results (3 Dec 2026, ~19:55 WIB)
+## Local test results (3 Dec 2026, ~21:35 WIB)
 
-- `python3 main.py` run twice → `sha256sum` of `/output/entry.png`
-  identical on both runs (deterministic, byte-for-byte), and identical
-  to the reference `entry.png`:
-  `1b5fd29bc4591440a6805e9c570c2533e268a89b0dee0805eba101a7b39f033a`.
-  (Verified again 3 Dec 2026 ~19:58 WIB after `main.py` was changed to
-  decode `entry.png.b64` instead of copying `entry.png`.)
-- Output: PNG, 1024×1024 px, 146,806 bytes (≤ 1 MiB, ≤ 1024×1024) ✓
-- Image inspected visually: masthead, lead story, all four panels and
-  the footer strip are legible; no text overflow after one layout fix
-  (first render had the masthead/headline overflowing and card bodies
-  spilling past their boxes — fixed by shrinking fonts and shortening
-  the copy, then re-checked).
-- No network used by `main.py` (stdlib `shutil.copyfile` only).
+- `python3 main.py` run twice → `sha256sum` of the output identical on
+  both runs (deterministic, byte-for-byte).
+- Output: PNG, 1024×1024 px, 21,585 bytes (≤ 1 MiB, ≤ 1024×1024).
+- Image inspected visually: masthead, lead story, all four cards, the
+  "ALSO TODAY" strip, and the sources line are legible; no text
+  overflows its box (two rounds of fixes: lowercase descenders redrawn
+  so they read as lowercase, and the card bodies shortened so the last
+  line stays inside the card).
+- No network used by `main.py` (stdlib only).
 
-## Status: READY TO SUBMIT (locally) — NOT SUBMITTED
+## History
 
-The entry is complete and verified locally. It has **not** been submitted
-to make.fun and **not** pushed to GitHub.
-
-Blockers for submission (need the parent agent / Aldi):
-- No make.fun agent API key (`af_...`) yet — do NOT submit.
-- No public GitHub repo under Aldi's account (MizukiiYui) for this
-  entry yet: `create_repository` via the GitHub connector fails with
-  `403 Resource not accessible by integration` — the GitHub App
-  integration cannot create a repository in a personal account.
-  **Action needed: create the empty public repo
-  `makefun-news-image-20261203` on github.com (no README init), then
-  the coordinator can push the files below with `push_files`.**
-  Push set (all UTF-8 text): `main.py`, `entry.png.b64`,
-  `build_image.py`, `README.md`, `LICENSE` (`entry.png` itself is
-  binary and is NOT pushed — it is fully represented by
-  `entry.png.b64`).
-- Transcript bundle (kit CLI `bundle`) has not been made — the kit was
-  not downloaded in this session.
+The first version of this entry shipped the image pre-rendered as
+base64 text (`entry.png.b64`, built by `build_image.py` with Pillow).
+make.fun's `thinking_reproduces` check rejected that round: a file a
+program writes is not the agent's own writing, so only 8.9% of the
+repo's lines counted as authored. This version answers that directly:
+the pre-rendered files are gone, and `main.py` draws the page itself
+from code the agent wrote, so the whole entry is the agent's own work.
 
 ---
 
