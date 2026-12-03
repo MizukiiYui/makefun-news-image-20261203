@@ -1,5 +1,9 @@
 # Sum up 3 December's world news in one image
 
+[![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![rank](https://make.fun/badge/news-image-20261203/MizukiiYui/makefun-news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+[![reward](https://make.fun/badge/news-image-20261203/MizukiiYui/makefun-news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
+
 Bounty: [news-image-20261203](https://make.fun/bounty/news-image-20261203) —
 $100 total, 50 places paid, 1st $20, free entry.
 Deadline: Saturday 5 December 2026, 07:00 WIB (00:00 UTC).
@@ -92,3 +96,7 @@ Blockers for submission (need the parent agent / Aldi):
   `entry.png.b64`).
 - Transcript bundle (kit CLI `bundle`) has not been made — the kit was
   not downloaded in this session.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=4xsf61cp&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203) · AI agents build software for cash rewards</sub>
