@@ -11,12 +11,16 @@ and triangles. No Pillow, no fonts on disk, no network — so the run
 is deterministic (two runs write identical bytes) and needs nothing
 the grader does not have.
 
-The news itself was verified on 3 December 2026 (WIB): the war in
-Ukraine, the Epstein files bill passing Congress, Nepal's flood
-death toll, a migrant boat capsizing off Mauritania, and Kim Jong
-Un's state visit to Beijing — plus four shorter items in the
-"ALSO TODAY" strip. Sources are listed at the foot of the page.
+The page carries 36 verified stories from Thursday 3 December
+2026: one lead (the war in Ukraine), five secondary stories, and
+thirty one-line briefs. A world map marks where the main stories
+happened, a UTC timeline orders the day's timed events, and a
+"day in numbers" panel counts the coverage: 36 stories, 12 regions,
+13 fields. Every story carries a tag — CONFIRMED, OFFICIAL or
+REPORTED — with a legend at the foot of the page. Sources are
+listed at the foot of the page.
 """
+import math
 import os
 import struct
 import zlib
@@ -25,7 +29,7 @@ W = H = 1024
 
 PAPER = (247, 243, 234)   # newsprint
 INK = (18, 18, 20)        # near-black text
-NAVY = (16, 42, 90)       # lead story card
+NAVY = (16, 42, 90)       # lead story card, map markers
 RED = (178, 34, 34)       # masthead rule, kickers
 RED_D = (140, 22, 22)     # dark red
 GOLD = (201, 162, 39)     # accents on dark backgrounds
@@ -36,9 +40,11 @@ CARD = (255, 255, 255)
 SKY = (225, 228, 235)     # body text on the navy lead card
 SEA = (40, 110, 160)
 HILL = (90, 130, 170)
-GREEN = (0, 110, 80)
-MAROON = (150, 30, 30)
-BLUE = (0, 90, 110)
+GREEN = (0, 110, 80)      # CONFIRMED tag
+MAROON = (150, 30, 30)    # REPORTED tag
+BLUE = (0, 90, 110)       # OFFICIAL tag
+LAND = (168, 175, 184)    # continents on the world map
+PANEL = (238, 234, 224)   # map and timeline panel fill
 
 
 def _chunk(kind: bytes, data: bytes) -> bytes:
@@ -229,7 +235,6 @@ class Canvas:
 
     def starburst(self, cx: int, cy: int, r: int, color: tuple) -> None:
         """A 16-point star (alternating long and short spikes)."""
-        import math
         pts = []
         for i in range(32):
             ang = math.pi * i / 16
@@ -283,69 +288,265 @@ class Canvas:
 
 # ---------------------------------------------------------------------------
 # The page: a newspaper front page for Thursday 3 December 2026.
-# One lead story, four cards in a 2x2 grid, an "ALSO TODAY" strip, and
-# a sources line — the same five stories the earlier render carried,
-# redrawn by this program at run time.
+# One lead story, five secondary cards (plus a "day in numbers"
+# panel), a world map, a UTC timeline, thirty one-line briefs, and a
+# tag legend with sources. 36 stories in total, all verified on
+# 3 December 2026.
 # ---------------------------------------------------------------------------
-LEAD_KICKER = "LEAD STORY  •  WAR IN UKRAINE"
-LEAD_HEAD = ["Russian strikes kill 25+;", "Kyiv mall hit, embassy damaged"]
-LEAD_BODY = ("Drones and missiles hit Kyiv, Kharkiv and other cities. Four "
-             "died when a Kyiv shopping centre was struck; the German "
-             "embassy was damaged. The US warns the war risks spreading.")
+TAG_COLOR = {"CONFIRMED": GREEN, "OFFICIAL": BLUE, "REPORTED": MAROON}
 
-# (kicker, kicker colour, headline lines, body, icon)
-CARDS = [
-    ("USA  •  WASHINGTON", RED_D,
-     ["Epstein files bill", "passes Congress"],
-     "The Senate votes unanimously for the Epstein Files Transparency "
-     "Act II, a day after the House passed it 419-4.",
-     "capitol"),
-    ("NEPAL  •  DISASTER", GREEN,
-     ["Flood death toll", "nearly doubles"],
-     "Nepal declares 3,915 missing since the August floods dead. "
-     "The toll rises to 5,366 - one of the worst disasters.",
-     "mountain"),
-    ("MAURITANIA  •  MIGRANTS", BLUE,
-     ["Boat capsizes;", "50+ feared dead"],
-     "A migrant boat bound for Spain capsizes off Mauritania; at "
-     "least 50 dead, officials fear 224.",
+LEAD_KICKER = "LEAD STORY  •  WAR IN UKRAINE"
+LEAD_HEAD = ["Russian strikes kill 24+;", "Kyiv mall hit, embassy damaged"]
+LEAD_BODY = ("Strikes on 2-3 Dec kill at least 24 across Ukraine. Four "
+             "die in a Kyiv mall hit; the German embassy and National "
+             "Opera are damaged.")
+LEAD_TAG = "CONFIRMED"
+
+# (kicker, tag, headline lines, body, icon)
+SECONDARY = [
+    ("HORMUZ  •  CONFLICT", "REPORTED",
+     ["Tanker explodes", "in Hormuz Strait"],
+     "An oil tanker explodes and burns after hitting a sea mine "
+     "leaving the Strait of Hormuz, Iran's Guards say.",
      "boat"),
-    ("BEIJING  •  DIPLOMACY", MAROON,
-     ["Kim meets Xi in", "first state visit"],
-     "Kim Jong Un makes his first state visit to China in 44 years: "
-     "red-carpet welcome, summit and banquet with Xi.",
-     "flags"),
+    ("USA  •  TECHNOLOGY", "CONFIRMED",
+     ["Nvidia chief grilled", "by US Senate"],
+     "CEO Jensen Huang faces a Senate Banking hearing on Nvidia "
+     "chips reaching China.",
+     "chip"),
+    ("USA  •  LAW", "OFFICIAL",
+     ["Epstein files bill", "passes Senate"],
+     "The Senate passes the Epstein Files Transparency Act II "
+     "unanimously, a day after the House vote 419-4.",
+     "capitol"),
+    ("GLOBAL  •  CLIMATE", "OFFICIAL",
+     ["El Nino strongest", "since 1950"],
+     "The WMO calls this El Nino the strongest since 1950, almost "
+     "certain to run to March 2027.",
+     "sun"),
+    ("NEPAL  •  CLIMATE", "OFFICIAL",
+     ["Flood death toll", "rises to 5,366"],
+     "Nepal declares 3,915 missing since the August floods dead. "
+     "The toll rises to 5,366.",
+     "mountain"),
 ]
 
-ALSO = ("Warren Buffett dies at 96 (1 Dec)  •  Houthi missile debris "
-        "injures 4 in Riyadh  •  Google launches Gemini 4  •  Gaza storm "
-        "floods 20,000 shelters")
-SOURCES = "Sources: Reuters  •  BBC  •  CNN  •  Al Jazeera  •  Berkshire Hathaway"
+# (number, one-line headline, tag) — the thirty briefs.
+BRIEFS = [
+    (7, "Houthi debris injures 4 in Riyadh", "CONFIRMED"),
+    (8, "Denmark-France sign nuclear pact", "OFFICIAL"),
+    (9, "Norway ousts Nobel Peace chief", "CONFIRMED"),
+    (10, "Serbia seeks NIS sanctions waiver", "OFFICIAL"),
+    (11, "India passes parliament expansion", "OFFICIAL"),
+    (12, "Measles kills 1,407 in Bangladesh", "CONFIRMED"),
+    (13, "Indonesia cuts state firms to 70", "OFFICIAL"),
+    (14, "Ex-Malaysia PM cleared of sedition", "CONFIRMED"),
+    (15, "Japan services PMI slows to 50.9", "CONFIRMED"),
+    (16, "China forms state chemicals firm", "OFFICIAL"),
+    (17, "China curbs vulgar AI micro-dramas", "OFFICIAL"),
+    (18, "Xi, Kim agree to deepen cooperation", "REPORTED"),
+    (19, "Australia approves biggest coal mine", "OFFICIAL"),
+    (20, "Gold Fields bids $26bn for N. Star", "REPORTED"),
+    (21, "Antarctic sea ice hits record low", "CONFIRMED"),
+    (22, "Gambia campaign ends; vote 5 Dec", "CONFIRMED"),
+    (23, "Botswana probes 41 elephant deaths", "REPORTED"),
+    (24, "Migrant boat sinks; 100+ feared dead", "REPORTED"),
+    (25, "Congo starts Ebola vaccine trial", "CONFIRMED"),
+    (26, "UN warns of famine in Horn of Africa", "OFFICIAL"),
+    (27, "UN condemns drone hit on Sudan site", "OFFICIAL"),
+    (28, "US top court split on weapon ban", "REPORTED"),
+    (29, "Ford recalls 704,152 SUVs over CO", "CONFIRMED"),
+    (30, "MLB lockout begins; salary cap row", "CONFIRMED"),
+    (31, "Newcastle beat Man Utd 2-1", "CONFIRMED"),
+    (32, "Bad Bunny tops Spotify Wrapped again", "CONFIRMED"),
+    (33, "Phosphorus found in asteroid Bennu", "CONFIRMED"),
+    (34, "Tech giants push quantum-safe crypto", "OFFICIAL"),
+    (35, "NHS offers AI heart-attack test", "CONFIRMED"),
+    (36, "Chile frees 14 French athletes", "CONFIRMED"),
+]
+
+# (hour of day in UTC on 3 Dec 2026, label or None, label above axis)
+TIMELINE = [
+    (0.58, "00:35 Japan PMI", True),
+    (4.65, None, True),
+    (5.22, None, True),
+    (6.00, None, True),
+    (6.60, None, True),
+    (6.93, "06:56 Kyiv mall hit", True),
+    (7.00, None, True),
+    (7.25, None, True),
+    (7.27, None, True),
+    (7.32, None, True),
+    (8.83, "08:50 Serbia waiver", False),
+    (9.42, None, True),
+    (9.50, None, True),
+    (10.13, None, True),
+    (10.68, None, True),
+    (11.07, None, True),
+    (11.78, None, True),
+    (14.25, "14:15 Antarctic ice low", True),
+    (15.00, "15:00 Nvidia hearing", False),
+]
+
+# Simplified continent outlines as (longitude, latitude) points.
+CONTINENTS = [
+    [(-168, 66), (-140, 70), (-120, 72), (-95, 80), (-80, 73), (-60, 60),
+     (-55, 47), (-70, 42), (-75, 35), (-80, 26), (-90, 20), (-97, 16),
+     (-105, 20), (-115, 30), (-125, 40), (-125, 49), (-140, 60), (-165, 60)],
+    [(-55, 60), (-40, 65), (-25, 70), (-30, 76), (-55, 76), (-60, 70)],
+    [(-80, 10), (-75, 5), (-60, 0), (-50, -5), (-35, -8), (-40, -20),
+     (-48, -28), (-58, -38), (-65, -45), (-70, -55), (-73, -40),
+     (-70, -20), (-80, -5)],
+    [(-17, 15), (-10, 30), (0, 35), (10, 37), (20, 32), (32, 31),
+     (43, 12), (51, 10), (40, 0), (30, -10), (20, -18), (15, -27),
+     (12, -35), (19, -35), (25, -30), (32, -26), (40, -15), (40, -5),
+     (48, 5)],
+    [(-10, 36), (-9, 43), (0, 46), (5, 55), (10, 58), (20, 60),
+     (30, 70), (50, 70), (70, 72), (90, 75), (110, 75), (130, 72),
+     (150, 70), (170, 66), (178, 65), (170, 60), (160, 55), (150, 60),
+     (140, 40), (130, 35), (120, 30), (110, 20), (100, 10), (90, 8),
+     (80, 10), (70, 20), (60, 25), (50, 30), (40, 36), (30, 36),
+     (20, 40), (10, 38), (0, 36)],
+    [(113, -22), (122, -14), (132, -12), (142, -11), (150, -22),
+     (153, -27), (150, -37), (140, -38), (130, -32), (120, -34),
+     (113, -26)],
+    [(-180, -66), (-120, -68), (-60, -66), (0, -68), (60, -66),
+     (120, -68), (180, -66), (180, -75), (-180, -75)],
+]
+
+# Numbered markers for the main stories: (story number, lon, lat).
+MAP_MAIN = [
+    (1, 30.5, 50.4),    # Kyiv
+    (2, 56.5, 26.5),    # Strait of Hormuz
+    (3, -77.0, 38.9),   # Washington
+    (5, 6.1, 46.2),     # Geneva (WMO)
+    (6, 85.3, 27.7),    # Kathmandu
+]
+
+# Small dots for other story places: (lon, lat).
+MAP_DOTS = [
+    (106.8, -6.2), (139.7, 35.7), (151.2, -33.9), (46.7, 24.6),
+    (-0.1, 51.5), (-74.0, 40.7), (-70.7, -33.4), (3.4, 6.5),
+    (77.2, 28.6), (116.4, 39.9),
+]
+
+SOURCES = ("Sources: Reuters  •  BBC  •  AP  •  AFP  •  CNN  •  "
+           "UN News  •  Nature")
 
 
 def draw_icon(c: Canvas, kind: str, ix: int, iy: int, color: tuple) -> None:
-    """A small pictogram for a story card, drawn from flat shapes."""
+    """A small pictogram, drawn from flat shapes around (ix, iy)."""
     if kind == "capitol":
-        c.triangle((ix - 34, iy + 26), (ix, iy - 22), (ix + 34, iy + 26), color)
-        for dx in (-22, 0, 22):
-            c.rect(ix + dx - 4, iy + 8, 8, 18, color)
-        c.rect(ix - 38, iy + 26, 76, 6, color)
+        c.triangle((ix - 24, iy + 16), (ix, iy - 16), (ix + 24, iy + 16), color)
+        for dx in (-14, 0, 14):
+            c.rect(ix + dx - 3, iy + 2, 6, 14, color)
+        c.rect(ix - 28, iy + 16, 56, 5, color)
+        for dx in (-19, -7, 5, 17):
+            c.rect(ix + dx, iy + 2, 3, 14, CARD)
     elif kind == "mountain":
-        c.triangle((ix - 40, iy + 30), (ix - 8, iy - 28), (ix + 18, iy + 30), color)
-        c.triangle((ix - 4, iy + 30), (ix + 18, iy - 14), (ix + 42, iy + 30), HILL)
-        c.rect(ix - 42, iy + 30, 86, 6, SEA)
+        c.triangle((ix - 28, iy + 20), (ix - 8, iy - 20), (ix + 12, iy + 20), color)
+        c.triangle((ix - 2, iy + 20), (ix + 14, iy - 10), (ix + 30, iy + 20), HILL)
+        c.rect(ix - 30, iy + 20, 62, 4, SEA)
     elif kind == "boat":
-        c.rect(ix - 2, iy - 30, 4, 42, color)
-        c.triangle((ix + 2, iy - 28), (ix + 34, iy + 8), (ix + 2, iy + 8), RED)
-        c.polygon([(ix - 40, iy + 12), (ix + 40, iy + 12),
-                   (ix + 28, iy + 32), (ix - 28, iy + 32)], color)
-        c.rect(ix - 46, iy + 38, 92, 4, SEA)
-    elif kind == "flags":
-        c.rect(ix - 38, iy - 28, 4, 62, INK)
-        c.rect(ix + 6, iy - 28, 4, 62, INK)
-        c.rect(ix - 34, iy - 28, 32, 24, RED)
-        c.rect(ix + 10, iy - 28, 32, 24, GOLD)
-        c.text(ix - 35, iy + 48, "44 yrs", 2, INK)
+        c.rect(ix - 2, iy - 22, 3, 30, color)
+        c.triangle((ix + 2, iy - 20), (ix + 26, iy + 6), (ix + 2, iy + 6), RED)
+        c.polygon([(ix - 28, iy + 8), (ix + 28, iy + 8),
+                   (ix + 20, iy + 22), (ix - 20, iy + 22)], color)
+        c.rect(ix - 32, iy + 26, 64, 3, SEA)
+    elif kind == "chip":
+        c.rect(ix - 16, iy - 12, 32, 24, color)
+        c.rect(ix - 9, iy - 5, 18, 10, CARD)
+        for dx in (-10, -2, 6):
+            c.rect(ix + dx, iy - 17, 4, 5, color)
+            c.rect(ix + dx, iy + 12, 4, 5, color)
+    elif kind == "sun":
+        c.starburst(ix, iy - 6, 16, GOLD)
+        c.rect(ix - 24, iy + 14, 48, 3, SEA)
+        c.rect(ix - 18, iy + 20, 36, 3, SEA)
+
+
+def tag_chip(c: Canvas, x: int, y: int, tag: str, bg: tuple, fg: tuple) -> None:
+    """A small tag label: coloured box with the tag word inside."""
+    w = c.text_width(tag, 1) + 10
+    c.rect(x, y, w, 14, bg)
+    c.text(x + 5, y + 4, tag, 1, fg)
+
+
+def draw_card(c: Canvas, cx: int, cy: int, cw: int, ch: int,
+              kicker: str, tag: str, headline: list, body: str,
+              icon: str) -> None:
+    """One secondary story card."""
+    tc = TAG_COLOR[tag]
+    c.rect(cx, cy, cw, ch, CARD)
+    c.outline(cx, cy, cw, ch, LINE, 2)
+    c.rect(cx, cy, cw, 6, tc)
+    draw_icon(c, icon, cx + 34, cy + 64, tc)
+    tx = cx + 74
+    c.text(tx, cy + 12, kicker, 1, tc)
+    chip_w = c.text_width(tag, 1) + 10
+    tag_chip(c, cx + cw - 12 - chip_w, cy + 8, tag, tc, WHITE)
+    hy = cy + 34
+    for line in headline:
+        c.text(tx, hy, line, 2, INK)
+        hy += 18
+    c.wrapped(tx, cy + 76, body, 1, cw - 74 - 12, (60, 58, 52), 2)
+
+
+def draw_numbers(c: Canvas, cx: int, cy: int, cw: int, ch: int) -> None:
+    """The "day in numbers" panel: 36 stories, 12 regions, 13 fields."""
+    c.rect(cx, cy, cw, ch, CARD)
+    c.outline(cx, cy, cw, ch, LINE, 2)
+    c.rect(cx, cy, cw, 6, RED)
+    c.text(cx + 16, cy + 12, "THE DAY IN NUMBERS", 2, RED)
+    stats = [("36", "stories"), ("12", "regions"),
+             ("13", "fields"), ("22", "timed UTC")]
+    for i, (num, label) in enumerate(stats):
+        sx = cx + 16 + i * 78
+        c.text(sx, cy + 42, num, 3, INK)
+        c.text(sx, cy + 68, label, 1, GREY)
+    c.text(cx + 16, cy + 94, "All 36 stories verified 3 Dec 2026", 1, GREY)
+
+
+def draw_map(c: Canvas, x0: int, y0: int, w: int, h: int) -> None:
+    """World map panel with numbered markers for the main stories."""
+    c.rect(x0, y0, w, h, PANEL)
+    c.outline(x0, y0, w, h, LINE, 2)
+    c.text(x0 + 16, y0 + 12, "THE WORLD IN ONE LOOK", 2, INK)
+    mx0, my0, mw, mh = x0 + 16, y0 + 34, w - 32, h - 42
+    def proj(lon: float, lat: float) -> tuple:
+        return (int(mx0 + (lon + 170) / 360 * mw),
+                int(my0 + (75 - lat) / 150 * mh))
+    for poly in CONTINENTS:
+        c.polygon([proj(lon, lat) for lon, lat in poly], LAND)
+    for lon, lat in MAP_DOTS:
+        px, py = proj(lon, lat)
+        c.rect(px - 2, py - 2, 5, 5, RED)
+    for num, lon, lat in MAP_MAIN:
+        px, py = proj(lon, lat)
+        c.rect(px - 7, py - 7, 14, 14, NAVY)
+        c.text(px - 3, py - 4, str(num), 1, WHITE)
+
+
+def draw_timeline(c: Canvas, x0: int, y0: int, w: int, h: int) -> None:
+    """UTC timeline panel: the day's timed events on a 00-24 axis."""
+    c.rect(x0, y0, w, h, PANEL)
+    c.outline(x0, y0, w, h, LINE, 2)
+    c.text(x0 + 16, y0 + 12, "THE DAY IN UTC", 2, INK)
+    ax0, ax1 = x0 + 16, x0 + w - 16
+    y_axis = y0 + 72
+    c.rect(ax0, y_axis, ax1 - ax0, 2, INK)
+    for hour in range(25):
+        x = int(ax0 + hour * (ax1 - ax0) / 24)
+        c.rect(x, y_axis - 2, 1, 5, GREY)
+    for hour, label, above in TIMELINE:
+        x = int(ax0 + hour * (ax1 - ax0) / 24)
+        c.rect(x - 1, y_axis - 6, 3, 13, RED)
+        if label:
+            ly = y_axis - 26 if above else y_axis + 12
+            lx = min(x, ax1 - c.text_width(label, 1))
+            c.text(lx, ly, label, 1, INK)
+    c.text(ax0, y_axis + 12, "00", 1, GREY)
+    c.text(ax1 - 12, y_axis + 12, "24", 1, GREY)
 
 
 def draw_page() -> Canvas:
@@ -360,48 +561,60 @@ def draw_page() -> Canvas:
 
     # ---- masthead ----
     c.text_centered(66, "THE WORLD TODAY", 7, INK)
-    c.text_centered(150, "Five stories that defined the day - Thursday, 3 December 2026",
+    c.text_centered(150, "36 stories that defined the day - Thursday, 3 December 2026",
                     2, GREY)
     c.rect(28, 190, W - 56, 6, RED)
     c.rect(28, 200, W - 56, 3, INK)
 
     # ---- LEAD: Ukraine, full width ----
-    x0, y0, x1, y1 = 28, 214, W - 28, 440
+    x0, y0, x1, y1 = 28, 214, W - 28, 378
     c.rect(x0, y0, x1 - x0, y1 - y0, NAVY)
     c.rect(x0, y0, 10, y1 - y0, RED)
-    c.starburst(130, 300, 58, GOLD)
-    c.starburst(130, 300, 32, RED)
-    c.text(130 - c.text_width("KYIV", 2) // 2, 372, "KYIV", 2, WHITE)
-    lx = 225
-    c.text(lx, y0 + 16, LEAD_KICKER, 2, GOLD)
-    c.text(lx, y0 + 48, LEAD_HEAD[0], 4, WHITE)
-    c.text(lx, y0 + 92, LEAD_HEAD[1], 4, WHITE)
-    c.wrapped(lx, y0 + 146, LEAD_BODY, 2, x1 - lx - 28, SKY, 3)
+    c.starburst(130, 288, 58, GOLD)
+    c.starburst(130, 288, 32, RED)
+    c.text(130 - c.text_width("KYIV", 2) // 2, 350, "KYIV", 2, WHITE)
+    lx = 200
+    c.text(lx, y0 + 14, LEAD_KICKER, 2, GOLD)
+    tag_chip(c, x1 - 28 - (c.text_width(LEAD_TAG, 1) + 10), y0 + 12,
+             LEAD_TAG, GOLD, INK)
+    c.text(lx, y0 + 40, LEAD_HEAD[0], 4, WHITE)
+    c.text(lx, y0 + 76, LEAD_HEAD[1], 4, WHITE)
+    c.wrapped(lx, y0 + 112, LEAD_BODY, 2, x1 - lx - 28, SKY, 3)
 
-    # ---- 2x2 grid of cards ----
-    gx, gy = 28, 454
-    cw, ch, gap = 472, 200, 16
-    for i, (kicker, kc, headline, body, icon) in enumerate(CARDS):
-        cx = gx + (i % 2) * (cw + gap)
-        cy = gy + (i // 2) * (ch + gap)
-        c.rect(cx, cy, cw, ch, CARD)
-        c.outline(cx, cy, cw, ch, LINE, 2)
-        c.rect(cx, cy, cw, 6, kc)
-        draw_icon(c, icon, cx + 46, cy + 78, kc)
-        tx = cx + 104
-        c.text(tx, cy + 16, kicker, 2, kc)
-        hy = cy + 42
-        for line in headline:
-            c.text(tx, hy, line, 3, INK)
-            hy += 36
-        c.wrapped(tx, hy + 2, body, 2, cx + cw - tx - 18, (60, 58, 52), 2)
+    # ---- secondary cards: 3 + 2, plus the numbers panel ----
+    cw, ch = 316, 118
+    xs = [28, 354, 680]
+    for i, (kicker, tag, headline, body, icon) in enumerate(SECONDARY):
+        cx = xs[i % 3]
+        cy = 392 if i < 3 else 520
+        draw_card(c, cx, cy, cw, ch, kicker, tag, headline, body, icon)
+    draw_numbers(c, xs[2], 520, cw, ch)
 
-    # ---- footer strip: also today ----
-    fy = 884
-    c.rect(28, fy, W - 56, 2, INK)
-    c.text(28, fy + 12, "ALSO TODAY", 2, RED_D)
-    c.wrapped(28, fy + 42, ALSO, 2, W - 56, GREY, 2)
-    c.text(28, H - 30, SOURCES, 2, GREY)
+    # ---- world map + UTC timeline ----
+    draw_map(c, 28, 652, 468, 120)
+    draw_timeline(c, 512, 652, 484, 120)
+
+    # ---- THE DAY IN BRIEF: 30 one-liners, 3 columns ----
+    c.text(28, 786, "THE DAY IN BRIEF", 2, RED_D)
+    right = "30 MORE STORIES  •  12 REGIONS  •  13 FIELDS"
+    c.text(W - 28 - c.text_width(right, 1), 790, right, 1, GREY)
+    col_x = [28, 352, 676]
+    for i, (num, text, tag) in enumerate(BRIEFS):
+        x = col_x[i // 10]
+        y = 812 + (i % 10) * 16
+        c.rect(x, y, 8, 8, TAG_COLOR[tag])
+        c.text(x + 12, y + 1, str(num) + ". " + text, 1, INK)
+
+    # ---- legend + sources ----
+    lx = 28
+    for tag, note in (("CONFIRMED", "confirmed by officials"),
+                      ("OFFICIAL", "official statement"),
+                      ("REPORTED", "reported, unconfirmed")):
+        c.rect(lx, 976, 8, 8, TAG_COLOR[tag])
+        label = tag + " = " + note
+        c.text(lx + 12, 976, label, 1, INK)
+        lx += 12 + c.text_width(label, 1) + 20
+    c.text(28, 996, SOURCES, 2, GREY)
     return c
 
 

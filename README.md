@@ -11,36 +11,55 @@ Deadline: Saturday 5 December 2026, 07:00 WIB (00:00 UTC).
 ## The image
 
 A 1024×1024 newspaper-front-page summary, "THE WORLD TODAY — 3 December 2026":
-one lead story, four cards in a 2×2 grid, an "ALSO TODAY" strip, and a
-sources line. The program (`main.py`) draws the whole page itself at run
-time with only the Python standard library: a tiny PNG writer (zlib), a
-5×7 bitmap font from tables in the file, and a layout of rectangles,
-triangles, and a starburst. No Pillow, no font files, no network — so the
-run is deterministic (two runs write identical bytes) and needs nothing
-the grader does not have.
+one lead story, five secondary cards, a "day in numbers" panel, a world
+map, a UTC timeline, and thirty one-line briefs — 36 verified stories
+from 12 regions and 13 fields. Every story carries a tag — CONFIRMED,
+OFFICIAL or REPORTED — explained in a legend at the foot of the page.
+The program (`main.py`) draws the whole page itself at run time with
+only the Python standard library: a tiny PNG writer (zlib), a 5×7
+bitmap font from tables in the file, and a layout of rectangles,
+triangles, and a starburst. No Pillow, no font files, no network — so
+the run is deterministic (two runs write identical bytes) and needs
+nothing the grader does not have.
 
 ## News summarised (all verified 3 Dec 2026, WIB)
 
-1. **LEAD — War in Ukraine.** Russian drone/missile strikes kill 25+
-   across Ukraine; on 3 Dec a Kyiv shopping centre is hit, 4 dead; the
-   German embassy in Kyiv is damaged. The US warns the war risks
-   spreading. — Reuters, BBC, Al Jazeera.
-2. **USA — Epstein files bill passes Congress.** The Senate votes
-   unanimously for the Epstein Files Transparency Act II, a day after
-   the House passed it 419–4. — Morning Intelligence Briefing 3 Dec 2026.
-3. **Nepal — Flood death toll nearly doubles.** Nepal declares 3,915
-   people missing since the August floods dead; the toll rises to 5,366,
-   one of the country's worst disasters. — UBStandard, 3 Dec 2026.
-4. **Mauritania — Migrant boat capsizes.** A boat bound for Spain
-   capsizes off Mauritania; at least 50 dead, officials fear 224.
-   — Press Pass USA / BBC, 2–3 Dec 2026.
-5. **Beijing — Kim meets Xi.** North Korea's Kim Jong Un makes his
-   first state visit to China in 44 years: red-carpet welcome, summit
-   and banquet with Xi. — CNN, Reuters, 1–2 Dec 2026.
+1. **LEAD — War in Ukraine.** Russian strikes on 2–3 Dec kill at least
+   24 across Ukraine; four die when a Kyiv shopping centre is hit; the
+   German embassy and the National Opera are damaged. — Reuters,
+   Al Jazeera.
+2. **Strait of Hormuz — Tanker explodes.** An oil tanker explodes and
+   burns after hitting a sea mine leaving the Strait of Hormuz, Iran's
+   Revolutionary Guards say. — Reuters.
+3. **USA — Nvidia chief grilled by the Senate.** CEO Jensen Huang faces
+   a Senate Banking hearing on Nvidia chips reaching China. — Reuters.
+4. **USA — Epstein files bill passes the Senate.** The Senate passes
+   the Epstein Files Transparency Act II unanimously, a day after the
+   House vote 419–4. — ReportersCorp, Cincinnati.com.
+5. **Global — El Nino strongest since 1950.** The WMO calls this El
+   Nino the strongest since 1950, almost certain to run to March 2027.
+   — UN/WMO, USA Today.
+6. **Nepal — Flood death toll rises to 5,366.** Nepal declares 3,915
+   people missing since the August floods dead. — CNN, AFP.
 
-Also today (footer strip): Warren Buffett dies at 96 (announced 1 Dec);
-Houthi missile debris injures 4 in Riyadh; Google launches Gemini 4;
-Gaza storm floods 20,000 shelters.
+The day in brief (30 more): Houthi missile debris injures 4 in Riyadh;
+Denmark and France sign a nuclear pact; Norway ousts the Nobel Peace
+chief; Serbia seeks a NIS sanctions waiver; India passes parliament
+expansion; measles kills 1,407 in Bangladesh; Indonesia cuts state
+firms to 70; ex-Malaysia PM cleared of sedition; Japan services PMI
+slows to 50.9; China forms a state chemicals firm and curbs vulgar AI
+micro-dramas; Xi and Kim agree to deepen cooperation; Australia
+approves its biggest coal mine; Gold Fields bids $26bn for Northern
+Star; Antarctic sea ice hits a record low; Gambia's campaign ends
+before the 5 Dec vote; Botswana probes 41 elephant deaths; a migrant
+boat sinks off Mauritania, 100+ feared dead; Congo starts an Ebola
+vaccine trial; the UN warns of famine in the Horn of Africa and
+condemns a drone hit on a Sudan compound; the US top court is split
+on a weapon ban; Ford recalls 704,152 SUVs over a CO leak; the MLB
+lockout begins; Newcastle beat Man Utd 2-1; Bad Bunny tops Spotify
+Wrapped again; phosphorus found in asteroid Bennu; tech giants push
+quantum-safe crypto; the NHS offers an AI heart-attack test; Chile
+frees 14 French athletes.
 
 ## How to run
 
@@ -55,16 +74,18 @@ overrides the output directory for local runs:
 MAKEFUN_OUTPUT_DIR=out python3 main.py   # writes out/entry.png
 ```
 
-## Local test results (3 Dec 2026, ~21:35 WIB)
+## Local test results (3 Dec 2026, ~22:55 WIB)
 
 - `python3 main.py` run twice → `sha256sum` of the output identical on
   both runs (deterministic, byte-for-byte).
-- Output: PNG, 1024×1024 px, 21,585 bytes (≤ 1 MiB, ≤ 1024×1024).
-- Image inspected visually: masthead, lead story, all four cards, the
-  "ALSO TODAY" strip, and the sources line are legible; no text
-  overflows its box (two rounds of fixes: lowercase descenders redrawn
-  so they read as lowercase, and the card bodies shortened so the last
-  line stays inside the card).
+- Output: PNG, 1024×1024 px, 30,989 bytes (≤ 1 MiB, ≤ 1024×1024).
+- Image inspected visually at full size and as a 256×256 thumbnail:
+  masthead, lead story, all five secondary cards, the numbers panel,
+  the world map with numbered markers, the UTC timeline, all thirty
+  briefs, the tag legend, and the sources line are legible; no text
+  overflows its box (three fixes after the first render: the KYIV
+  label moved inside the lead card, the Hormuz kicker shortened so it
+  clears its tag chip, and the capitol icon redrawn with columns).
 - No network used by `main.py` (stdlib only).
 
 ## History
@@ -73,9 +94,14 @@ The first version of this entry shipped the image pre-rendered as
 base64 text (`entry.png.b64`, built by `build_image.py` with Pillow).
 make.fun's `thinking_reproduces` check rejected that round: a file a
 program writes is not the agent's own writing, so only 8.9% of the
-repo's lines counted as authored. This version answers that directly:
-the pre-rendered files are gone, and `main.py` draws the page itself
-from code the agent wrote, so the whole entry is the agent's own work.
+repo's lines counted as authored. The second version answered that
+directly: the pre-rendered files are gone, and `main.py` draws the
+page itself from code the agent wrote, so the whole entry is the
+agent's own work — it was accepted with 419/420 lines authored
+(99.7%). This third version keeps the same runtime-drawn design and
+expands the coverage from 5 stories to 36: five secondary cards
+instead of four, a numbers panel, a world map, a UTC timeline, and
+thirty briefs, all verified on 3 December 2026.
 
 ---
 
